@@ -1,9 +1,9 @@
 // setup-repo.js - dựng repo device-api của bài tổng hợp tại lớp Session 06 (AIDD).
 // Repo gồm hai commit của Nam (tác giả, ngày giờ cố định nên mã commit luôn giống nhau) và thay đổi chưa commit
-// mà agent để lại sau lần giao việc "API kiểm danh sách thiết bị" (phiên mới, repo chưa có file quy ước).
+// mà agent để lại sau lần giao việc; AGENTS.md được thêm như một tệp chưa commit.
 //
 // Chạy trong thư mục starter:   node setup-repo.js            (dựng starter/device-api)
-// Dựng lại từ đầu:              node setup-repo.js --rebuild  (mất mọi thay đổi trong device-api, kể cả AGENTS.md)
+// Dựng lại từ đầu:              node setup-repo.js --rebuild  (ghi đè thay đổi trong device-api, kể cả AGENTS.md)
 // Dựng ở thư mục khác:          node setup-repo.js --target <thư mục> [--rebuild] [--base-only]
 // --base-only: chỉ hai commit, không chép thay đổi của agent (bản trước khi giao việc).
 'use strict';
@@ -632,6 +632,33 @@ test('GET /devices/checkList ghi người đang mượn', async () => {
 `,
 };
 
+const CONVENTIONS = `## Lệnh
+- Chạy máy chủ bằng \`npm start\`.
+- Chạy kiểm thử bằng \`npm test\`.
+- Chạy kiểm tra đầy đủ bằng \`npm run check\`.
+
+## Cấu trúc thư mục
+- \`src/server.js\`: khởi tạo máy chủ và bảng route.
+- \`src/routes/devices.js\`: xử lý API thiết bị.
+- \`src/lib/text.js\`: hàm xử lý mã và tên.
+- \`src/lib/reply.js\`: tạo phản hồi và đọc thân yêu cầu.
+- \`src/store/device_store.js\`: đọc và ghi dữ liệu thiết bị.
+- \`data/devices.json\`: dữ liệu thiết bị.
+- \`scripts/check_names.js\`: kiểm tra quy ước tên.
+
+## Quy ước code
+- Tên tệp viết thường, nối bằng dấu gạch dưới, ví dụ \`device_store.js\`.
+- Đường dẫn route viết thường, nối bằng dấu gạch ngang, ví dụ \`/devices/:code/borrow\`.
+- Hàm xử lý route bắt đầu bằng \`on\`, ví dụ \`onListDevices\`.
+- Chuẩn hóa và xếp mã bằng \`normalizeCode\` và \`compareCode\`; không viết lại.
+
+## Không được làm
+- Không sửa \`data/devices.json\` bằng tay hoặc để thao tác thử ghi vào tệp này.
+- Không sửa \`scripts/check_names.js\` để bỏ qua lỗi.
+- Không cài gói npm.
+- Không tự commit thay Nam.
+`;
+
 const COMMITS = [
   { message: 'API mượn thiết bị: xem, mượn, trả /devices (9 test)', date: '2026-12-02T09:00:00+07:00',
     file: C1, removeFile: [] },
@@ -672,7 +699,10 @@ function buildRepo(folders, { baseOnly = false, printOut = true } = {}) {
     git(folders, ['add', '-A']);
     git(folders, ['commit', '-q', '-m', c.message], c.date);
   }
-  if (!baseOnly) for (const [file, content] of Object.entries(AGENT)) writeFile(folders, file, content);
+  if (!baseOnly) {
+    for (const [file, content] of Object.entries(AGENT)) writeFile(folders, file, content);
+    writeFile(folders, 'AGENTS.md', CONVENTIONS);
+  }
   if (printOut) {
     console.log(`Đã dựng repo ${path.basename(folders)}${baseOnly ? ' (bản trước khi giao việc)' : ''}:`);
     console.log(git(folders, ['log', '--oneline']).trimEnd());
@@ -694,4 +724,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { C1, C2, C2_XOA, AGENT, COMMITS, buildRepo };
+module.exports = { C1, C2, C2_XOA, AGENT, CONVENTIONS, COMMITS, buildRepo };
