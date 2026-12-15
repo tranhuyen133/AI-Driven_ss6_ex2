@@ -257,8 +257,8 @@ def check_structure_names(content, repo):
 
 def count_real_tests(repo):
     code, output = run([shutil.which("npm") or "npm", "test"], repo, timeout_seconds=120)
-    t = re.findall(r"^# tests (\d+)", output, flags=re.M)
-    p = re.findall(r"^# pass (\d+)", output, flags=re.M)
+    t = re.findall(r"^(?:# tests|ℹ tests) (\d+)", output, flags=re.M)
+    p = re.findall(r"^(?:# pass|ℹ pass) (\d+)", output, flags=re.M)
     return (int(t[-1]), int(p[-1])) if t and p else None
 
 
